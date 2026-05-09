@@ -1,7 +1,10 @@
 [project]
 name = "greenmorphism"
 version = "0.1.0"
-description = "Add your description here"
+description = "Módulo de Refugio Climático Inteligente"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "streamlit>=1.43.1",
+    "pillow>=11.1.0",
+]
