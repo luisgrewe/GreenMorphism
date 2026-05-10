@@ -384,19 +384,24 @@ if st.session_state.page == "Monitor":
             if value is not None:
                 status, message, rec = get_sensor_status(value, sensor)
                 
-                # Show sensor as bar
-                bloques = int(min(10, (value / 100) * 10))
-                barra = "█" * bloques + "░" * (10 - bloques)
-                st.write(f"<span style='color: #000000; font-size: 1.1rem;'>{sensor.emoji} {sensor.name}: {barra} {value:.1f}{sensor.unit}</span>", unsafe_allow_html=True)
-                
+                # Determine color based on status
                 if status == "critical":
+                    status_color = "#FF0000"
                     critical_count += 1
                     if rec:
                         all_recommendations.append(rec)
                 elif status == "warning":
+                    status_color = "#FF8C00"
                     warning_count += 1
                     if rec:
                         all_recommendations.append(rec)
+                else:  # optimal
+                    status_color = "#4CAF50"
+                
+                # Show sensor as bar
+                bloques = int(min(10, (value / 100) * 10))
+                barra = "█" * bloques + "░" * (10 - bloques)
+                st.write(f"<span style='color: {status_color}; font-size: 1.1rem; font-weight: bold;'>{sensor.emoji} {sensor.name}: {barra} {value:.1f}{sensor.unit}</span>", unsafe_allow_html=True)
     
     st.divider()
     
