@@ -349,11 +349,14 @@ if st.session_state.page == "Monitor":
     with st.sidebar:
         st.markdown("<div class='rpg-dialog'>SELECT YOUR PLANT</div>", unsafe_allow_html=True)
         plant_names = {p.id: p.name for p in PLANTS}
+        plant_ids = [p.id for p in PLANTS]
+        current_index = plant_ids.index(st.session_state.current_plant_id)
         st.markdown("<p style='color: #000000;'>🪴 Choose:</p>", unsafe_allow_html=True)
         selected_plant_id = st.selectbox(
             label="Plant Selection",
-            options=[p.id for p in PLANTS],
+            options=plant_ids,
             format_func=lambda x: plant_names[x],
+            index=current_index,
             key="plant_selector",
             label_visibility="collapsed"
         )
