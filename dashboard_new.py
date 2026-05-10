@@ -319,7 +319,7 @@ st.markdown("<p style='color: #000000; font-size: 1.1rem;'>Playful sensor monito
 st.divider()
 
 # Top navigation
-nav_col1, nav_col2, nav_col3, nav_col4 = st.columns(4)
+nav_col1, nav_col2, nav_col3, nav_col4, nav_col5 = st.columns(5)
 
 with nav_col1:
     if st.button("🌱 MONITOR", use_container_width=True, type="primary" if st.session_state.page == "Monitor" else "secondary"):
@@ -339,6 +339,11 @@ with nav_col3:
 with nav_col4:
     if st.button("🌾 PLANTS", use_container_width=True, type="primary" if st.session_state.page == "Plants" else "secondary"):
         st.session_state.page = "Plants"
+        st.rerun()
+
+with nav_col5:
+    if st.button("⚙️ EDGE ACTIONS", use_container_width=True, type="primary" if st.session_state.page == "Edge Actions" else "secondary"):
+        st.session_state.page = "Edge Actions"
         st.rerun()
 
 st.markdown("---")
@@ -520,6 +525,79 @@ elif st.session_state.page == "Plants":
                 st.rerun()
         
         st.divider()
+
+# === EDGE ACTIONS PAGE ===
+elif st.session_state.page == "Edge Actions":
+    st.markdown("<div class='rpg-dialog'>EDGE ACTIONS & AUTOMATION</div>", unsafe_allow_html=True)
+    st.markdown("<p style='color: #000000; font-size: 1.2rem;'>Control hardware actuators directly</p>", unsafe_allow_html=True)
+    st.divider()
+    
+    # Obtener valores actuales de la planta seleccionada
+    current_plant = get_plant_by_id(st.session_state.current_plant_id)
+    
+    temp_val = "N/A"
+    light_val = "N/A"
+    moist_val = "N/A"
+    
+    raw_temp = 0.0
+    raw_light = 0.0
+    raw_moist = 100.0
+    
+    for sensor in current_plant.sensors:
+        val = read_sensor_value(sensor)
+        if val is not None:
+            if "temp" in sensor.id.lower():
+                temp_val = f"{val:.1f}{sensor.unit}"
+                raw_temp = val
+            elif "light" in sensor.id.lower():
+                light_val = f"{val:.1f}{sensor.unit}"
+                raw_light = val
+            elif "moist" in sensor.id.lower():
+                moist_val = f"{val:.1f}{sensor.unit}"
+                raw_moist = val
+                
+    st.markdown("<h3>📊 Actual Sensor Data</h3>", unsafe_allow_html=True)
+    sc1, sc2, sc3 = st.columns(3)
+    sc1.metric("🌡️ Temperature", temp_val)
+    sc2.metric("☀️ Light", light_val)
+    sc3.metric("💧 Moisture", moist_val)
+    st.divider()
+
+    # Lógica autónoma del MVP (Árbol de Decisión Edge)
+    auto_pump = raw_moist < 30.0
+    # Ajustamos temporalmente la regla de calor para que salte con valores simulados
+    auto_shade = raw_temp > 24.0 and raw_light > 70.0
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown("<div style='border: 3px solid #000000; padding: 15px; background-color: #e8e8e8;'>", unsafe_allow_html=True)
+        st.markdown("<h3>💧 WR Pump Control</h3>", unsafe_allow_html=True)
+        st.markdown("<p style='color: #000000; font-size: 0.9em;'>Autonomous Rule: Moisture &lt; 30%</p>", unsafe_allow_html=True)
+        
+        if auto_pump:
+            st.markdown("<div class='status-critical'>🚨 SEDIENTA<br>▶ BOMBA ACTIVADA</div>", unsafe_allow_html=True)
+        else:
+            st.markdown("<div class='status-healthy'>✅ HUMEDAD OK<br>⏸ BOMBA APAGADA</div>", unsafe_allow_html=True)
+            
+        st.divider()
+        if st.button("MANUAL OVERRIDE", type="secondary", key="btn_pump"):
+            st.success("💧 Manual pump activated!")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with col2:
+        st.markdown("<div style='border: 3px solid #000000; padding: 15px; background-color: #e8e8e8;'>", unsafe_allow_html=True)
+        st.markdown("<h3>☀️ Shade Canopy</h3>", unsafe_allow_html=True)
+        st.markdown("<p style='color: #000000; font-size: 0.9em;'>Autonomous Rule: Heat & High Light</p>", unsafe_allow_html=True)
+        
+        if auto_shade:
+            st.markdown("<div class='status-critical'>🚨 CALOR EXTREMO<br>▶ TOLDO DESPLEGADO</div>", unsafe_allow_html=True)
+        else:
+            st.markdown("<div class='status-healthy'>✅ CLIMA OK<br>⏸ TOLDO RECOGIDO</div>", unsafe_allow_html=True)
+            
+        st.divider()
+        if st.button("MANUAL OVERRIDE", type="secondary", key="btn_shade"):
+            st.success("☀️ Manual shade deployment!")
+        st.markdown("</div>", unsafe_allow_html=True)
 
 st.markdown("---")
 st.markdown("<p style='color: #000000; font-size: 0.9rem;'>🌍 GreenMorphism v8-BIT - Urban Garden Automation</p>", unsafe_allow_html=True)

@@ -1,0 +1,8 @@
+name: Final
+description: A simple data logger that gets temperature and humidity from the board via Modulino Thermo and stores them in a database.
+ports: []
+bricks:
+- arduino:dbstorage_tsstore: {}
+- arduino:web_ui: {}
+- arduino:streamlit_ui: {}
+icon: 🎛️
